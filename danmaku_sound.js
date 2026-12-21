@@ -17,7 +17,7 @@ function toggleMute() {
 }
 
 function playPianoNote(freq, dur, vol = 0.065) {
-  if (soundMuted || !audioCtx || freq <= 0) return;
+  if (soundMuted || !audioCtx || !freq || freq <= 0) return;
   const now = audioCtx.currentTime;
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
@@ -76,9 +76,9 @@ function playSe(kind) {
 }
 
 const PIANO_ARPEGGIOS = {
-  stage:,
-  boss:,
-  vs:    [523,659,784,1046,784,659,784,1046, 494,622,740,988,740,622,740,988, 440,523,659,880,659,523,659,880, 494,587,784,988,784,587,784,988]
+  stage: "587,698,880,1175,880,698,587,698,523,659,784,1046,784,659,523,659,466,587,698,932,698,587,466,587,440,554,659,880,659,554,440,554".split(",").map(Number),
+  boss:  "659,784,988,1318,988,784,659,988,698,880,1046,1397,1046,880,698,1046,784,988,1175,1568,1175,988,784,1175,659,831,988,1318,988,831,659,831".split(",").map(Number),
+  vs:    "523,659,784,1046,784,659,784,1046,494,622,740,988,740,622,740,988,440,523,659,880,659,523,659,880,494,587,784,988,784,587,784,988".split(",").map(Number)
 };
 
 function startBgm(mode) {
