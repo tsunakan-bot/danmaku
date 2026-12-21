@@ -1,5 +1,8 @@
 const FW = 360, FH = 600;
 
+// パソコン環境（マウス・キーボード操作）かどうかを自動判定
+const IS_PC_ENV = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
 function createField(isPlayer, shotIdx) {
   return {
     isPlayer, shotIdx, px: FW / 2, py: FH - 75,
@@ -81,7 +84,6 @@ function updateFieldPhysics(f, isSlow, onPlayerHit) {
       const target = f.boss || (f.enemies.length > 0 ? f.enemies.at(0) : null);
       if (target && target.y < b.y) {
         const ang = Math.atan2(target.y - b.y, target.x - b.x);
-        // 追尾力をマイルドに調整（0.93 : 0.07）
         b.vx = b.vx * 0.93 + Math.cos(ang) * 9.5 * 0.07;
         b.vy = b.vy * 0.93 + Math.sin(ang) * 9.5 * 0.07;
       }
@@ -134,9 +136,13 @@ function updateFieldPhysics(f, isSlow, onPlayerHit) {
     }
   }
 
+  // PC環境の場合はすべての敵弾スピードを0.75倍に減速（オンライン対戦時は公平性のため等倍）
+  const bulletSpeedMult = (IS_PC_ENV && gameState.mode !== "online") ? 0.75 : 1.0;
+
   for (let i = f.eBullets.length - 1; i >= 0; i--) {
     const eb = f.eBullets.at(i);
-    eb.x += eb.vx; eb.y += eb.vy;
+    eb.x += eb.vx * bulletSpeedMult;
+    eb.y += eb.vy * bulletSpeedMult;
     if (eb.x < -25 || eb.x > FW + 25 || eb.y < -25 || eb.y > FH + 25) {
       f.eBullets.splice(i, 1); continue;
     }
