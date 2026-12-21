@@ -32,11 +32,7 @@
 
       <div class="box">
         <div class="box-title">📖 通常モード（道中＋中ボス＋ボス戦）</div>
-        <div style="display:flex; flex-direction:column; gap:5px;">
-          <button class="btn primary" onclick="startStoryMode(0)">Stage 1: 紅霧の湖（初級）</button>
-          <button class="btn primary" style="background:#8e44ad;" onclick="startStoryMode(1)">Stage 2: 星屑の回廊（中級）</button>
-          <button class="btn primary" style="background:#2c3e50; border:1px solid #a29bfe;" onclick="startStoryMode(2)">Stage 3: 永遠の満月楼（上級）</button>
-        </div>
+        <div id="story-stage-btns" style="display:flex; flex-direction:column; gap:5px;"></div>
       </div>
 
       <div class="box">
@@ -88,11 +84,16 @@
       await loadJs(atob("aHR0cHM6Ly91bnBrZy5jb20vcGVlcmpzQDEuNS40L2Rpc3QvcGVlcmpzLm1pbi5qcw=="));
       await loadJs("danmaku_sound.js");
       await loadJs("game_data.js");
+      await loadJs("dm_stage_core.js");
+      await loadJs("dm_stage1.js");
+      await loadJs("dm_stage2.js");
+      await loadJs("dm_stage3.js");
       await loadJs("danmaku_net.js");
       await loadJs("danmaku_engine.js");
       await loadJs("danmaku_vs.js");
       await loadJs("danmaku_draw.js");
       await loadJs("danmaku_main.js");
+      DanmakuStageManager.renderMenuButtons();
     } catch (e) { alert(e.message); }
   })();
 </script>
