@@ -5,14 +5,14 @@ DanmakuStageManager.register({
   fairyHp: 20, bigFairyHp: 260, bulletSpeed: 2.5,
   midBossName: "本の魔女・パチュリー風",
   midSpell: "火水符「フロギスティック・レイン」",
-  midBossHp: 1000,
+  midBossHp: 2400,
   bossName: "星屑の魔法使い・マリス風",
   spells: [
     "星符「ギャラクシー・スパイラル」",
     "魔符「スターダスト・レヴァリエ」",
     "恋符「マスタースパーク・改」"
   ],
-  bossHp: 3600, bossColor: "#feca57",
+  bossHp: 8800, bossColor: "#feca57",
 
   updateMidBossDanmaku(f, b) {
     if (b.phase === 0) {
