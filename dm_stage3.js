@@ -5,14 +5,14 @@ DanmakuStageManager.register({
   fairyHp: 24, bigFairyHp: 340, bulletSpeed: 2.9,
   midBossName: "狂気の月兎・ウドンゲ風",
   midSpell: "波符「赤眼催眠（マインドシェイカー）」",
-  midBossHp: 1300,
+  midBossHp: 3000,
   bossName: "月の姫君・カグヤ風",
   spells: [
     "神宝「ブリリアント・ドラゴン弾」",
     "神宝「ブディスト・ダイアモンド」",
     "永夜「蓬莱の玉の枝 -夢色の郷-」"
   ],
-  bossHp: 4600, bossColor: "#a29bfe",
+  bossHp: 11500, bossColor: "#a29bfe",
 
   updateMidBossDanmaku(f, b) {
     if (b.phase === 0) {
