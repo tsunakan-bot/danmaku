@@ -18,40 +18,41 @@ function triggerFujinBomb(f) {
   if (f.isPlayer) playSe("bomb");
   f.score += f.eBullets.length * 50;
   f.eBullets.length = 0;
-  if (f.boss) f.boss.hp -= 280;
-  for (let i = f.enemies.length - 1; i >= 0; i--) f.enemies.at(i).hp -= 140;
+  if (f.boss) f.boss.hp -= 260;
+  for (let i = f.enemies.length - 1; i >= 0; i--) f.enemies.at(i).hp -= 150;
   return true;
 }
 
-function firePlayerShots(f) {
+function getOptionPositions(f, isSlow) {
+  const count = Math.min(4, Math.floor(f.power));
+  const res = [];
+  const spread = isSlow ? 14 : 24;
+  for (let i = 0; i < count; i++) {
+    const off = i - (count - 1) / 2;
+    res.push({ x: f.px + off * spread, y: f.py + (isSlow ? -10 : 4) });
+  }
+  return res;
+}
+
+function firePlayerShots(f, isSlow = false) {
   if (f.isPlayer && f.fireTick % 10 === 0) playSe("shot");
   const st = SHOT_TYPES.at(f.shotIdx) || SHOT_TYPES.at(0);
-  const lv = Math.floor(f.power);
+  const opts = getOptionPositions(f, isSlow);
 
-  if (st.mode === "homing") {
-    f.pBullets.push({ x: f.px - 7, y: f.py - 12, vx: 0, vy: -11, dmg: st.dmg, col: st.color, homing: false });
-    f.pBullets.push({ x: f.px + 7, y: f.py - 12, vx: 0, vy: -11, dmg: st.dmg, col: st.color, homing: false });
-    if (lv >= 1) {
-      f.pBullets.push({ x: f.px - 18, y: f.py, vx: -1.8, vy: -9.5, dmg: st.dmg * 0.7, col: st.subColor, homing: true });
-      f.pBullets.push({ x: f.px + 18, y: f.py, vx:  1.8, vy: -9.5, dmg: st.dmg * 0.7, col: st.subColor, homing: true });
+  f.pBullets.push({ x: f.px - 6, y: f.py - 12, vx: 0, vy: -12, dmg: st.dmg, col: st.color, w: st.mode === "laser" ? 5 : 3 });
+  f.pBullets.push({ x: f.px + 6, y: f.py - 12, vx: 0, vy: -12, dmg: st.dmg, col: st.color, w: st.mode === "laser" ? 5 : 3 });
+
+  opts.forEach((op, idx) => {
+    if (st.mode === "homing") {
+      const ang = -Math.PI / 2 + (idx - (opts.length - 1) / 2) * 0.25;
+      f.pBullets.push({ x: op.x, y: op.y, vx: Math.cos(ang) * 9, vy: Math.sin(ang) * 9, dmg: st.subDmg, col: st.subColor, homing: true });
+    } else if (st.mode === "laser") {
+      f.pBullets.push({ x: op.x, y: op.y - 8, vx: 0, vy: -13.5, dmg: st.subDmg, col: st.subColor, w: 4 });
+    } else {
+      const ang = -Math.PI / 2 + (idx - (opts.length - 1) / 2) * (isSlow ? 0.05 : 0.16);
+      f.pBullets.push({ x: op.x, y: op.y - 6, vx: Math.cos(ang) * 11, vy: Math.sin(ang) * 11, dmg: st.subDmg, col: st.subColor });
     }
-    if (lv >= 3) {
-      f.pBullets.push({ x: f.px - 28, y: f.py + 4, vx: -3.2, vy: -8.5, dmg: st.dmg * 0.7, col: st.subColor, homing: true });
-      f.pBullets.push({ x: f.px + 28, y: f.py + 4, vx:  3.2, vy: -8.5, dmg: st.dmg * 0.7, col: st.subColor, homing: true });
-    }
-  } else if (st.mode === "laser") {
-    f.pBullets.push({ x: f.px, y: f.py - 16, vx: 0, vy: -13, dmg: st.dmg * (1 + lv * 0.15), col: st.color, w: 6 + lv * 2 });
-    if (lv >= 2) {
-      f.pBullets.push({ x: f.px - 15, y: f.py - 6, vx: 0, vy: -12, dmg: st.dmg * 0.55, col: st.subColor, w: 4 });
-      f.pBullets.push({ x: f.px + 15, y: f.py - 6, vx: 0, vy: -12, dmg: st.dmg * 0.55, col: st.subColor, w: 4 });
-    }
-  } else {
-    const spreadCount = 3 + Math.min(4, lv);
-    for (let i = 0; i < spreadCount; i++) {
-      const ang = -Math.PI / 2 + (i - (spreadCount - 1) / 2) * 0.11;
-      f.pBullets.push({ x: f.px, y: f.py - 10, vx: Math.cos(ang) * 10.5, vy: Math.sin(ang) * 10.5, dmg: st.dmg, col: i % 2 === 0 ? st.color : st.subColor });
-    }
-  }
+  });
 }
 
 function spawnCircleDanmaku(f, x, y, count, speed, baseAng, col, r = 4.2) {
@@ -80,8 +81,8 @@ function updateFieldPhysics(f, isSlow, onPlayerHit) {
       const target = f.boss || (f.enemies.length > 0 ? f.enemies.at(0) : null);
       if (target) {
         const ang = Math.atan2(target.y - b.y, target.x - b.x);
-        b.vx = b.vx * 0.85 + Math.cos(ang) * 10.5 * 0.15;
-        b.vy = b.vy * 0.85 + Math.sin(ang) * 10.5 * 0.15;
+        b.vx = b.vx * 0.84 + Math.cos(ang) * 11 * 0.16;
+        b.vy = b.vy * 0.84 + Math.sin(ang) * 11 * 0.16;
       }
     }
     b.x += b.vx; b.y += b.vy;
@@ -92,8 +93,8 @@ function updateFieldPhysics(f, isSlow, onPlayerHit) {
     const e = f.enemies.at(i);
     e.x += e.vx; e.y += e.vy; e.tick++;
     if (e.tick % e.fireInt === 0 && e.y < FH * 0.68) {
-      if (e.circle) spawnCircleDanmaku(f, e.x, e.y, e.ways || 10, e.bSpeed || 2.3, e.tick * 0.1, "#ffeaa7", 4.2);
-      else spawnAimedDanmaku(f, e.x, e.y, e.ways || 1, 0.28, e.bSpeed || 2.8, "#ff7675", 4.2);
+      if (e.circle) spawnCircleDanmaku(f, e.x, e.y, e.ways || 10, e.bSpeed || 2.2, e.tick * 0.1, "#ffeaa7", 4.2);
+      else spawnAimedDanmaku(f, e.x, e.y, e.ways || 1, 0.28, e.bSpeed || 2.5, "#ff7675", 4.2);
     }
     for (let j = f.pBullets.length - 1; j >= 0; j--) {
       const b = f.pBullets.at(j);
@@ -103,10 +104,10 @@ function updateFieldPhysics(f, isSlow, onPlayerHit) {
       }
     }
     if (e.hp <= 0) {
-      f.score += e.big ? 1200 : 300;
+      f.score += e.big ? 1500 : 300;
       f.charge = Math.min(100, f.charge + 18);
-      const dropNum = e.big ? 3 : 1;
-      for (let d = 0; d < dropNum; d++) f.items.push({ x: e.x + (d - 1) * 10, y: e.y, vy: -1.8 });
+      const dropNum = e.big ? 4 : 1;
+      for (let d = 0; d < dropNum; d++) f.items.push({ x: e.x + (d - 1.5) * 9, y: e.y, vy: -1.8 });
       f.enemies.splice(i, 1);
     } else if (e.y > FH + 30 || e.x < -30 || e.x > FW + 30) {
       f.enemies.splice(i, 1);
@@ -118,12 +119,12 @@ function updateFieldPhysics(f, isSlow, onPlayerHit) {
     it.vy = Math.min(2.6, it.vy + 0.08);
     if (f.py < 130) {
       const ang = Math.atan2(f.py - it.y, f.px - it.x);
-      it.x += Math.cos(ang) * 7.5; it.y += Math.sin(ang) * 7.5;
+      it.x += Math.cos(ang) * 8.0; it.y += Math.sin(ang) * 8.0;
     } else {
       it.y += it.vy;
     }
     if (Math.hypot(it.x - f.px, it.y - f.py) < 24) {
-      f.power = Math.min(4.00, Math.round((f.power + 0.15) * 100) / 100);
+      f.power = Math.min(4.00, Math.round((f.power + 0.10) * 100) / 100);
       f.score += 100;
       if (f.isPlayer) playSe("item");
       f.items.splice(i, 1);
@@ -143,7 +144,7 @@ function updateFieldPhysics(f, isSlow, onPlayerHit) {
       eb.grazed = true; f.graze++; f.score += 50; f.charge = Math.min(100, f.charge + 4);
       if (f.isPlayer) playSe("graze");
     }
-    if (f.invuln === 0 && dist < 3.2 + eb.r * 0.65) {
+    if (f.invuln === 0 && dist < 3.0 + eb.r * 0.65) {
       f.eBullets.splice(i, 1); onPlayerHit(); break;
     }
   }
