@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>幻想弾幕録 - 東方風シューティング＆対戦</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+  <canvas id="game-canvas"></canvas>
+
+  <!-- タイトル＆モード選択オーバーレイ -->
+  <div id="menu-screen" class="overlay">
+    <div class="card">
+      <div class="sub-title">TOUHOU STYLE DANMAKU</div>
+      <h1>🌸 幻想弾幕録 🌸</h1>
+
+      <!-- 自機ショットタイプ選択（3種類） -->
+      <div class="box">
+        <div class="box-title">✨ 自機ショットタイプ選択</div>
+        <div class="shot-grid">
+          <button id="shot-0" class="shot-btn active" onclick="selectShotType(0)">
+            <strong>⛩️ 霊夢風・誘導型</strong>
+            <span>追尾お札で当てやすい</span>
+          </button>
+          <button id="shot-1" class="shot-btn" onclick="selectShotType(1)">
+            <strong>⭐ 魔理沙風・高火力</strong>
+            <span>貫通レーザーで速攻</span>
+          </button>
+          <button id="shot-2" class="shot-btn" onclick="selectShotType(2)">
+            <strong>❄️ 広範囲・拡散型</strong>
+            <span>5方向氷弾で制圧</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ① 通常モード（スペルカード攻略） -->
+      <div class="box">
+        <div class="box-title">📖 通常モード（ステージ＆ボス戦）</div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn primary" onclick="startStoryMode(0)">Stage 1: 紅霧の湖</button>
+          <button class="btn primary" style="background:#8e44ad;" onclick="startStoryMode(1)">Stage 2: 星屑の回廊</button>
+        </div>
+      </div>
+
+      <!-- ② 対戦モード（花映塚風・左右2画面バトル） -->
+      <div class="box">
+        <div class="box-title">⚔️ 弾幕対戦モード（相手へ弾幕を送り込め！）</div>
+        <button class="btn vs" style="margin-bottom:6px;" onclick="startCpuVersus()">🤖 CPUと対戦する（1人練習）</button>
+        <div style="display:flex; gap:6px; margin-bottom:4px;">
+          <button class="btn" style="background:#2980b9;" onclick="createDanmakuRoom()">部屋を作る(ID)</button>
+          <input id="dm-join-id" type="tel" maxlength="4" placeholder="4桁ID" class="id-input">
+          <button class="btn" style="background:#27ae60; width:auto; padding:0 12px;" onclick="joinDanmakuRoom()">参加</button>
+        </div>
+        <div id="dm-net-status" class="status">通信待機中（4桁IDで友達と対戦）</div>
+      </div>
+
+      <p class="hint">PC: 矢印/WASD移動・自動ショット・Shift低速・X霊撃(Power1消費)</p>
+    </div>
+  </div>
+
+  <!-- リザルト画面 -->
+  <div id="result-screen" class="overlay" style="display:none;">
+    <div class="card" style="border-color:#f1c40f;">
+      <div id="res-icon" style="font-size:46px;">🎉</div>
+      <h1 id="res-title" style="color:#f1c40f; margin:6px 0;">STAGE CLEAR!</h1>
+      <p id="res-detail" style="font-size:13px; color:#ddd; margin-bottom:14px;">SCORE: 0 / GRAZE: 0</p>
+      <button class="btn primary" onclick="backToMenu()">タイトルへ戻る</button>
+    </div>
+  </div>
+
+  <!-- スマホ用タッチ操作バー（画面下部） -->
+  <div id="mobile-pad">
+    <div id="pad-move">スライドで移動</div>
+    <div class="pad-btns">
+      <button id="btn-slow">低速<br><small>(判定表示)</small></button>
+      <button id="btn-bomb">霊撃<br><small>(Power1.0)</small></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.onerror = function(msg, url, line) {
+    alert("エラー: " + msg + "\n(" + line + "行目)");
+  };
+
+  function loadJs(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src + (src.startsWith("http") ? "" : "?v=" + Date.now());
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("読込失敗: " + src));
+      document.body.appendChild(s);
+    });
+  }
+
+  (async () => {
+    try {
+      const peerCdn = atob("aHR0cHM6Ly91bnBrZy5jb20vcGVlcmpzQDEuNS40L2Rpc3QvcGVlcmpzLm1pbi5qcw==");
+      await loadJs(peerCdn);
+      await loadJs("game_data.js");
+      await loadJs("danmaku_net.js");
+      await loadJs("danmaku_engine.js");
+      await loadJs("danmaku_vs.js");
+      await loadJs("danmaku_main.js");
+    } catch (e) {
+      alert(e.message);
+    }
+  })();
+</script>
+</body>
+</html>
