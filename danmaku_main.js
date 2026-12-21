@@ -61,8 +61,13 @@ function backToMenu() {
 
 const keys = {};
 window.addEventListener("keydown", e => {
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+    e.preventDefault();
+  }
   keys[e.code] = true;
-  if (gameState.running && (e.code === "KeyX" || e.code === "Space")) triggerFujinBomb(myField);
+  if (gameState.running && e.code === "KeyX") {
+    triggerFujinBomb(myField);
+  }
 });
 window.addEventListener("keyup", e => { keys[e.code] = false; });
 
@@ -106,20 +111,29 @@ function mainLoop() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (!gameState.running || !myField) return;
 
+  // Shiftキーで低速モード
   if (keys["ShiftLeft"] || keys["ShiftRight"]) gameState.slow = true;
   else if (!btnSlow.classList.contains("active")) gameState.slow = false;
 
+  // 矢印キーで移動（斜め移動も等速補正）
   const sType = SHOT_TYPES.at(myField.shotIdx) || SHOT_TYPES.at(0);
   const spd = gameState.slow ? sType.slowSpeed : sType.speed;
-  if (keys["ArrowLeft"] || keys["KeyA"]) myField.px -= spd;
-  if (keys["ArrowRight"] || keys["KeyD"]) myField.px += spd;
-  if (keys["ArrowUp"] || keys["KeyW"]) myField.py -= spd;
-  if (keys["ArrowDown"] || keys["KeyS"]) myField.py += spd;
-  myField.px = Math.max(14, Math.min(FW - 14, myField.px));
-  myField.py = Math.max(24, Math.min(FH - 18, myField.py));
+  let mx = 0, my = 0;
+  if (keys["ArrowLeft"])  mx -= 1;
+  if (keys["ArrowRight"]) mx += 1;
+  if (keys["ArrowUp"])    my -= 1;
+  if (keys["ArrowDown"])  my += 1;
+  if (mx !== 0 && my !== 0) { mx *= 0.7071; my *= 0.7071; }
+  myField.px = Math.max(14, Math.min(FW - 14, myField.px + mx * spd));
+  myField.py = Math.max(24, Math.min(FH - 18, myField.py + my * spd));
 
+  // PCはZキー押下中のみ発射、スマホは自動発射
   myField.fireTick++;
-  if (myField.fireTick % sType.rate === 0) firePlayerShots(myField, gameState.slow);
+  const canFire = IS_PC_ENV ? Boolean(keys["KeyZ"]) : true;
+  if (canFire && myField.fireTick % sType.rate === 0) {
+    firePlayerShots(myField, gameState.slow);
+  }
+
   updateFieldPhysics(myField, gameState.slow, handleMyHit);
 
   if (gameState.mode === "story") {
