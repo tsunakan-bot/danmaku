@@ -15,7 +15,9 @@ function selectShotType(idx) {
 function startStoryMode(stageIdx) {
   cleanupDanmakuNet();
   gameState.mode = "story"; gameState.stageIdx = stageIdx; gameState.running = true;
-  myField = createField(true, currentShotIdx); rivalField = null;
+  myField = createField(true, currentShotIdx);
+  myField.clearTimer = 0;
+  rivalField = null;
   document.getElementById("menu-screen").style.display = "none";
   document.getElementById("result-screen").style.display = "none";
   startBgm("stage");
@@ -91,13 +93,22 @@ function updateStoryProgress(f) {
   const st = DanmakuStageManager.get(gameState.stageIdx);
   const lv = gameState.stageIdx;
 
+  // ステージボス撃破後の余韻カウント（残った弾が飛び続ける）
+  if (f.clearTimer > 0) {
+    f.clearTimer--;
+    if (f.clearTimer <= 0) {
+      finishGame(true, `${st.bossName} 撃破！ SCORE: ${f.score} / GRAZE: ${f.graze}`);
+    }
+    return;
+  }
+
   if (!f.boss && f.waveTimer < 460) {
     if (f.waveTimer % 36 === 0) {
       const side = Math.random() < 0.5 ? 45 : FW - 45;
       f.enemies.push({ x: side, y: -15, vx: side < 180 ? 1.3 : -1.3, vy: 1.7, hp: st.fairyHp, tick: 0, fireInt: 46, ways: 1 + lv, bSpeed: st.bulletSpeed });
     }
   } else if (!f.boss && !f.midBossDone) {
-    f.midBossDone = true; f.eBullets.length = 0;
+    f.midBossDone = true;
     f.boss = {
       x: FW / 2, y: 110, hp: st.midBossHp, maxHp: st.midBossHp,
       name: "中ボス・" + st.midBossName, spell: st.midSpell,
@@ -115,7 +126,7 @@ function updateStoryProgress(f) {
       });
     }
   } else if (!f.boss && f.midBossDone) {
-    f.eBullets.length = 0; startBgm("boss");
+    startBgm("boss");
     f.boss = {
       x: FW / 2, y: 115, hp: st.bossHp, maxHp: st.bossHp,
       name: st.bossName, spell: "",
@@ -131,13 +142,13 @@ function updateStoryProgress(f) {
 
     if (b.isMid) {
       const nextPhase = ratio <= 0.50 ? 1 : 0;
-      if (nextPhase > b.phase) { b.phase = nextPhase; b.isSpell = true; f.eBullets.length = 0; playSe("item"); }
+      if (nextPhase > b.phase) { b.phase = nextPhase; b.isSpell = true; playSe("item"); }
       if (st.updateMidBossDanmaku) st.updateMidBossDanmaku(f, b);
     } else {
       const nextPhase = ratio <= 0.25 ? 3 : ratio <= 0.50 ? 2 : ratio <= 0.75 ? 1 : 0;
       if (nextPhase > b.phase) {
         b.phase = nextPhase; b.isSpell = true; b.spell = st.spells.at(nextPhase - 1) || "";
-        f.eBullets.length = 0; playSe("item");
+        playSe("item");
       }
       if (st.updateBossDanmaku) st.updateBossDanmaku(f, b);
     }
@@ -151,12 +162,14 @@ function updateStoryProgress(f) {
 
     if (b.hp <= 0) {
       if (b.isMid) {
-        f.score += 2500; f.eBullets.length = 0;
+        f.score += 2500;
         for (let k = -2; k <= 2; k++) f.items.push({ x: b.x + k * 14, y: b.y, vy: -2.0 });
         f.boss = null;
       } else {
         f.score += 5000;
-        finishGame(true, `${st.bossName} 撃破！ SCORE: ${f.score} / GRAZE: ${f.graze}`);
+        for (let k = -3; k <= 3; k++) f.items.push({ x: b.x + k * 14, y: b.y, vy: -2.2 });
+        f.boss = null;
+        f.clearTimer = 95;
       }
     }
   }
