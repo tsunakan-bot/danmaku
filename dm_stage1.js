@@ -5,14 +5,14 @@ DanmakuStageManager.register({
   fairyHp: 16, bigFairyHp: 200, bulletSpeed: 2.0,
   midBossName: "湖の氷精・チルノ風",
   midSpell: "氷符「アイシクルフォール」",
-  midBossHp: 750,
+  midBossHp: 1800,
   bossName: "紅霧の吸血鬼・レミリア風",
   spells: [
     "紅符「スカーレット・輪舞曲」",
     "神槍「スピア・ザ・グングニル」",
     "紅魔「スカーレット・デビル」"
   ],
-  bossHp: 2800, bossColor: "#ff4757",
+  bossHp: 6800, bossColor: "#ff4757",
 
   updateMidBossDanmaku(f, b) {
     if (b.phase === 0) {
