@@ -18,8 +18,8 @@ function triggerFujinBomb(f) {
   if (f.isPlayer) playSe("bomb");
   f.score += f.eBullets.length * 50;
   f.eBullets.length = 0;
-  if (f.boss) f.boss.hp -= 260;
-  for (let i = f.enemies.length - 1; i >= 0; i--) f.enemies.at(i).hp -= 150;
+  if (f.boss) f.boss.hp -= 180;
+  for (let i = f.enemies.length - 1; i >= 0; i--) f.enemies.at(i).hp -= 120;
   return true;
 }
 
@@ -44,8 +44,8 @@ function firePlayerShots(f, isSlow = false) {
 
   opts.forEach((op, idx) => {
     if (st.mode === "homing") {
-      const ang = -Math.PI / 2 + (idx - (opts.length - 1) / 2) * 0.25;
-      f.pBullets.push({ x: op.x, y: op.y, vx: Math.cos(ang) * 9, vy: Math.sin(ang) * 9, dmg: st.subDmg, col: st.subColor, homing: true });
+      const ang = -Math.PI / 2 + (idx - (opts.length - 1) / 2) * (isSlow ? 0.12 : 0.32);
+      f.pBullets.push({ x: op.x, y: op.y, vx: Math.cos(ang) * 8.5, vy: Math.sin(ang) * 8.5, dmg: st.subDmg, col: st.subColor, homing: true });
     } else if (st.mode === "laser") {
       f.pBullets.push({ x: op.x, y: op.y - 8, vx: 0, vy: -13.5, dmg: st.subDmg, col: st.subColor, w: 4 });
     } else {
@@ -79,10 +79,11 @@ function updateFieldPhysics(f, isSlow, onPlayerHit) {
     const b = f.pBullets.at(i);
     if (b.homing) {
       const target = f.boss || (f.enemies.length > 0 ? f.enemies.at(0) : null);
-      if (target) {
+      if (target && target.y < b.y) {
         const ang = Math.atan2(target.y - b.y, target.x - b.x);
-        b.vx = b.vx * 0.84 + Math.cos(ang) * 11 * 0.16;
-        b.vy = b.vy * 0.84 + Math.sin(ang) * 11 * 0.16;
+        // 追尾力をマイルドに調整（0.93 : 0.07）
+        b.vx = b.vx * 0.93 + Math.cos(ang) * 9.5 * 0.07;
+        b.vy = b.vy * 0.93 + Math.sin(ang) * 9.5 * 0.07;
       }
     }
     b.x += b.vx; b.y += b.vy;
