@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>幻想弾幕録 - 東方風シューティング＆対戦</title>
+  <title>東方幻想弾幕録 ～ Scarlet & Starlight ～</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,42 +12,56 @@
   <canvas id="game-canvas"></canvas>
 
   <div style="position:absolute; top:42px; right:8px; display:flex; gap:5px; z-index:15;">
-    <button id="btn-mute" onclick="toggleMute()" style="background:rgba(0,0,0,0.65); color:#ffeaa7; border:1px solid #6c5ce7; border-radius:6px; padding:4px 8px; font-size:11px; font-weight:bold;">🔊 BGM</button>
-    <button onclick="backToMenu()" style="background:rgba(0,0,0,0.65); color:#fff; border:1px solid #6c5ce7; border-radius:6px; padding:4px 8px; font-size:11px;">終了</button>
+    <button id="btn-mute" onclick="toggleMute()" style="background:rgba(0,0,0,0.65); color:#ffeaa7; border:1px solid #d63031; border-radius:6px; padding:4px 8px; font-size:11px; font-weight:bold;">🔊 BGM</button>
+    <button onclick="backToMenu()" style="background:rgba(0,0,0,0.65); color:#fff; border:1px solid #d63031; border-radius:6px; padding:4px 8px; font-size:11px;">終了</button>
   </div>
 
-  <div id="menu-screen" class="overlay">
-    <div class="card">
-      <div class="sub-title">TOUHOU STYLE DANMAKU</div>
-      <h1>🌸 幻想弾幕録 🌸</h1>
+  <!-- ★ 東方原作風ホーム画面 ★ -->
+  <div id="menu-screen" class="overlay touhou-bg">
+    <div class="magic-circle"></div>
+    <div class="touhou-layout">
+      <!-- 右側：東方風の縦書きタイトルロゴ -->
+      <div class="th-title-area">
+        <div class="th-sub-en">Project Danmaku</div>
+        <h1 class="th-vertical-title">東方幻想弾幕録</h1>
+        <div class="th-subtitle-jp">～ 紅霧と星屑の境界 ～</div>
+      </div>
 
-      <div class="box">
-        <div class="box-title">✨ 自機ショットタイプ選択</div>
-        <div class="shot-grid">
-          <button id="shot-0" class="shot-btn active" onclick="selectShotType(0)"><strong>⛩️ 霊夢風・誘導型</strong><span>追尾お札で当てやすい</span></button>
-          <button id="shot-1" class="shot-btn" onclick="selectShotType(1)"><strong>⭐ 魔理沙風・高火力</strong><span>貫通レーザーで速攻</span></button>
-          <button id="shot-2" class="shot-btn" onclick="selectShotType(2)"><strong>❄️ 広範囲・拡散型</strong><span>5方向氷弾で制圧</span></button>
+      <!-- 左側：原作メニュー風コマンドリスト -->
+      <div class="th-menu-area">
+        <div class="th-sec">
+          <div class="th-label">▸ SELECT CHARACTER / SHOT</div>
+          <div class="shot-grid">
+            <button id="shot-0" class="shot-btn active" onclick="selectShotType(0)">
+              <strong>⛩️ 博麗風・誘導お札</strong><span>追尾・バランス型</span>
+            </button>
+            <button id="shot-1" class="shot-btn" onclick="selectShotType(1)">
+              <strong>⭐ 霧雨風・恋符レーザー</strong><span>高速・正面高火力</span>
+            </button>
+            <button id="shot-2" class="shot-btn" onclick="selectShotType(2)">
+              <strong>❄️ 氷精風・広域拡散弾</strong><span>5方向・制圧型</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="th-sec">
+          <div class="th-label">▸ GAME START（通常モード）</div>
+          <div id="story-stage-btns" style="display:flex; flex-direction:column; gap:5px;"></div>
+        </div>
+
+        <div class="th-sec">
+          <div class="th-label">▸ MATCH MODE（花映塚風・弾幕対戦）</div>
+          <button class="btn vs" style="margin-bottom:5px;" onclick="startCpuVersus()">🤖 CPU対戦（1人用）</button>
+          <div style="display:flex; gap:5px;">
+            <button class="btn" style="background:#8e44ad;" onclick="createDanmakuRoom()">部屋作成</button>
+            <input id="dm-join-id" type="tel" maxlength="4" placeholder="4桁ID" class="id-input">
+            <button class="btn" style="background:#c0392b; width:auto; padding:0 12px;" onclick="joinDanmakuRoom()">参加</button>
+          </div>
+          <div id="dm-net-status" class="status">通信待機中（4桁ID対戦）</div>
         </div>
       </div>
-
-      <div class="box">
-        <div class="box-title">📖 通常モード（道中＋中ボス＋ボス戦）</div>
-        <div id="story-stage-btns" style="display:flex; flex-direction:column; gap:5px;"></div>
-      </div>
-
-      <div class="box">
-        <div class="box-title">⚔️ 弾幕対戦モード（相手へ弾幕を送り込め！）</div>
-        <button class="btn vs" style="margin-bottom:6px;" onclick="startCpuVersus()">🤖 CPUと対戦する（1人練習）</button>
-        <div style="display:flex; gap:6px; margin-bottom:4px;">
-          <button class="btn" style="background:#2980b9;" onclick="createDanmakuRoom()">部屋を作る(ID)</button>
-          <input id="dm-join-id" type="tel" maxlength="4" placeholder="4桁ID" class="id-input">
-          <button class="btn" style="background:#27ae60; width:auto; padding:0 12px;" onclick="joinDanmakuRoom()">参加</button>
-        </div>
-        <div id="dm-net-status" class="status">通信待機中（4桁IDで友達と対戦）</div>
-      </div>
-
-      <p class="hint">PC: 矢印/WASD移動・自動ショット・Shift低速・X霊撃(Power1消費)</p>
     </div>
+    <p class="hint">PC操作: 矢印/WASD移動・Shift低速(判定表示)・X霊撃(Power1.00消費)</p>
   </div>
 
   <div id="result-screen" class="overlay" style="display:none;">
